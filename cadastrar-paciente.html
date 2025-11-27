@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Agenda Médica - Cadastrar Paciente</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    padding: 20px;
+}
+
+.container {
+    background-color: #fff;
+    padding: 50px 40px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    width: 400px;
+    max-width: 100%;
+    text-align: center;
+}
+
+.container h1 {
+    margin-bottom: 10px;
+    color: #2575fc;
+    font-size: 24px;
+}
+
+.container h2 {
+    margin-bottom: 30px;
+    color: #333;
+    font-size: 20px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 40px 12px 15px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.input-group input:focus {
+    border-color: #2575fc;
+    box-shadow: 0 0 8px rgba(37,117,252,0.5);
+    outline: none;
+}
+
+.input-group i {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 18px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #1a5bd8 0%, #5a0fc2 100%);
+}
+
+#mensagem {
+    margin-top: 15px;
+    font-weight: bold;
+    min-height: 20px;
+}
+
+/* ===== Responsividade ===== */
+@media (max-width: 480px) {
+    .container {
+        padding: 30px 20px;
+    }
+    .container h1 {
+        font-size: 22px;
+    }
+    .container h2 {
+        font-size: 18px;
+    }
+    input {
+        padding: 10px 35px 10px 12px;
+        font-size: 15px;
+    }
+    button {
+        padding: 12px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 360px) {
+    .container {
+        padding: 25px 15px;
+    }
+    .container h1 {
+        font-size: 20px;
+    }
+    .container h2 {
+        font-size: 16px;
+    }
+    input {
+        font-size: 14px;
+    }
+    button {
+        font-size: 14px;
+    }
+}
+
+footer {
+      text-align: center;
+      color: white;
+      font-size: 13px;
+      padding: 12px;
+      margin-top: auto;
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+<div class="container">
+    <h1>Agenda Médica</h1>
+    <h2>Cadastrar Paciente</h2>
+    <form id="formPaciente">
+        <div class="input-group">
+            <input type="text" id="nome" placeholder="Nome completo" required>
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="input-group">
+            <input type="text" id="cpf" placeholder="CPF" required>
+            <i class="fas fa-id-card"></i>
+        </div>
+        <div class="input-group">
+            <input type="email" id="email" placeholder="Email" required>
+            <i class="fas fa-envelope"></i>
+        </div>
+        <div class="input-group">
+            <input type="text" id="telefone" placeholder="Telefone" required>
+            <i class="fas fa-phone"></i>
+        </div>
+        <button type="submit">Cadastrar</button>
+    </form>
+    <div id="mensagem"></div>
+</div>
+ <footer>
+    Projeto final. Todos os direitos reservados. <br>
+    Desenvolvido por Karine Cardoso Ferreira. Análise e Desenvolvimento de Sistemas - FASF.
+  </footer>
+<script>
+const form = document.getElementById('formPaciente');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const nome = document.getElementById('nome').value;
+    const cpf = document.getElementById('cpf').value;
+    const email = document.getElementById('email').value;
+    const telefone = document.getElementById('telefone').value;
+
+    try {
+        const res = await fetch('http://localhost:3000/cadastrar-paciente', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nome, cpf, email, telefone })
+        });
+
+        const data = await res.json();
+        const mensagemDiv = document.getElementById('mensagem');
+
+        if (data.success) {
+            mensagemDiv.style.color = 'green';
+            mensagemDiv.innerText = data.message;
+            form.reset();
+        } else {
+            mensagemDiv.style.color = 'red';
+            mensagemDiv.innerText = data.message;
+        }
+    } catch (err) {
+        document.getElementById('mensagem').innerText = 'Erro ao conectar com o servidor.';
+    }
+});
+</script>
+</body>
+</html>

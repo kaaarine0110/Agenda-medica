@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Paciente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos baseados no painel-secretaria.html e ajustes para o layout do paciente */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        
+        /* Layout Principal: Menu lateral e Área de Conteúdo */
+        main {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start; 
+            justify-content: center;
+        }
+
+        /* MENU DE NAVEGAÇÃO */
+        .nav-menu {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            width: 250px;
+            height: fit-content;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .nav-menu h2 {
+            color: #6a11cb;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+        .nav-menu button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background-color: #f0f0f0;
+            color: #333;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+        .nav-menu button:hover {
+            background-color: #e0e0e0;
+        }
+        .nav-menu button.active {
+            background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(37,117,252,0.4);
+        }
+        .nav-menu button.btn-sair {
+            background: #dc3545;
+            color: #fff;
+            margin-top: 20px;
+        }
+        .nav-menu button.btn-sair:hover {
+            background: #c82333;
+        }
+        .nav-menu p#paciente-info {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2575fc; 
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        /* ÁREA DE CONTEÚDO DINÂMICO */
+        .content-area {
+            flex-grow: 1;
+            display: flex; 
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .content-section {
+            display: none; 
+            flex: 1;
+        }
+        .content-section.active {
+            display: flex; 
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        /* ESTILO DO FORMULÁRIO (container) - MELHORIA APLICADA AQUI */
+        .container {
+            background-color: #fff;
+            padding: 40px 35px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            width: 400px;
+            max-width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #2575fc;
+            font-size: 28px; /* Aumentado */
+            font-weight: 500;
+        }
+
+        /* Melhoria nos inputs */
+        label { 
+            font-weight: 500; 
+            display: block; 
+            margin-top: 15px; 
+            margin-bottom: 6px; 
+            text-align: left; 
+            color: #333; 
+            font-size: 14px;
+        }
+        select, input, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 12px; 
+            border-radius: 8px; /* Um pouco mais sutil */
+            border: 1px solid #ddd; /* Borda mais clara */
+            font-size: 15px; 
+            transition: all 0.3s ease;
+            background-color: #f9f9f9; /* Fundo levemente cinza */
+        }
+        select:focus, input:focus, textarea:focus { 
+            border-color: #2575fc; 
+            box-shadow: 0 0 10px rgba(37,117,252,0.2); /* Sombra mais destacada no foco */
+            background-color: #fff;
+            outline: none; 
+        }
+        textarea { resize: vertical; height: 100px; } /* Permitir resize vertical */
+
+        /* Botão principal do formulário */
+        .container button {
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+            padding: 14px;
+            margin-top: 20px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        footer { text-align: center; color: white; font-size: 13px; padding: 12px; }
+
+        /* --------------------------------- */
+        /* ESTILO DAS TABELAS (Melhoria Aplicada Aqui) */
+        /* --------------------------------- */
+
+        /* Container da Tabela (Minhas Consultas) */
+        .lista-consultas {
+            background-color: #fff;
+            padding: 25px; 
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            width: 800px; /* Aumentado o tamanho para caber mais dados */
+            max-width: 100%;
+        }
+
+        /* Container da Tabela Fixa de Horários */
+        .agenda-informativa {
+            background-color: #fff;
+            padding: 20px; 
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            width: 550px; 
+            height: fit-content;
+            max-height: 85vh; 
+            overflow-y: auto; 
+        }
+
+        /* Estilo comum das tabelas */
+        .tabela-consultas, .tabela-horarios-fixa {
+            width: 100%;
+            border-collapse: separate; /* Usar separate para aplicar border-radius na linha */
+            border-spacing: 0;
+            font-size: 14px; 
+            margin-top: 15px;
+        }
+        .tabela-consultas th, .tabela-horarios-fixa th {
+            background-color: #2575fc; /* Cor primária */
+            color: #fff;
+            font-weight: 500; 
+            padding: 12px 10px; 
+            text-align: left;
+            border: none;
+            position: sticky; /* Fixar cabeçalho em tabelas rolantes */
+            top: 0;
+            z-index: 10;
+        }
+        .tabela-consultas thead tr th:first-child, .tabela-horarios-fixa thead tr th:first-child {
+            border-top-left-radius: 10px; /* Arredondar canto do cabeçalho */
+        }
+        .tabela-consultas thead tr th:last-child, .tabela-horarios-fixa thead tr th:last-child {
+            border-top-right-radius: 10px; /* Arredondar canto do cabeçalho */
+        }
+
+        .tabela-consultas td, .tabela-horarios-fixa td {
+            padding: 10px; 
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Linhas zebradas e hover */
+        .tabela-consultas tbody tr:nth-child(even), .tabela-horarios-fixa tbody tr:nth-child(even) {
+            background-color: #fcfcfc;
+        }
+        .tabela-consultas tbody tr:hover, .tabela-horarios-fixa tbody tr:hover {
+            background-color: #eef4ff; /* Azul bem clarinho no hover */
+            cursor: default;
+        }
+        
+        /* Estilo do botão Cancelar (Minhas Consultas) */
+        .tabela-consultas button {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 6px;
+            background: #dc3545; 
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .tabela-consultas button:hover {
+            background: #c82333;
+        }
+        /* Garantir que o botão da tabela não herde o estilo de transform/shadow */
+        .tabela-consultas button:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+    </style>
+</head>
+<body>
+<main>
+    <nav class="nav-menu">
+        <p id="paciente-info">Bem-vindo(a), Paciente!</p>
+        <h2>Painel do Paciente</h2>
+        <button id="btn-agendar" class="active" onclick="showContent('agendar-consulta')">Agendar Consulta</button>
+        <button id="btn-minhasconsultas" onclick="showContent('minhas-consultas')">Minhas Consultas</button>
+        <button class="btn-sair" onclick="sair()">Sair</button>
+    </nav>
+
+    <div class="content-area">
+        
+        <div id="agendar-consulta" class="content-section active">
+            
+            <div class="container">
+                <h1>Agendar Consulta</h1>
+                
+                <label for="medico">Médico</label>
+                <select id="medico">
+                    <option value="">Selecione</option>
+                    <option value="1">Dr. João Silva (Oftalmologia)</option>
+                    <option value="2">Dra. Maria Oliveira (Oftalmologia)</option>
+                    <option value="3">Dr. Carlos Santos (Cardiologia)</option>
+                    <option value="4">Dra. Fernanda Souza (Cardiologia)</option>
+                    <option value="5">Dr. Paulo Martins (Hematologia)</option>
+                    <option value="6">Dra. Renata Lima (Hematologia)</option>
+                    <option value="7">Dr. Ricardo Almeida (Reumatologia)</option>
+                    <option value="8">Dra. Patrícia Costa (Reumatologia)</option>
+                </select>
+
+                <label for="data">Data</label>
+                <input type="date" id="data">
+
+                <label for="hora">Hora</label>
+                <select id="hora" disabled>
+                    <option value="">Selecione um médico e data</option>
+                </select>
+
+                <label for="mensagem">Mensagem para a secretária</label>
+                <textarea id="mensagem" placeholder="Digite uma mensagem (opcional)..."></textarea>
+
+                <button onclick="agendarConsulta()">Agendar Consulta</button>
+            </div>
+            
+            <div class="agenda-informativa">
+                <h2>Horários de Atendimento (Referência)</h2>
+                <table class="tabela-horarios-fixa">
+                    <thead>
+                        <tr>
+                            <th>Médico</th>
+                            <th>Especialidade</th>
+                            <th>Dia</th>
+                            <th>Horário</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td rowspan="2">Dr. João Silva</td><td rowspan="2">Oftalmologia</td><td>Segunda</td><td>07:00 - 10:00</td></tr>
+                        <tr><td>Terça</td><td>13:00 - 16:00</td></tr>
+                        
+                        <tr><td rowspan="2">Dra. Maria Oliveira</td><td rowspan="2">Oftalmologia</td><td>Segunda</td><td>13:00 - 16:00</td></tr>
+                        <tr><td>Terça</td><td>07:00 - 10:00</td></tr>
+                        
+                        <tr><td rowspan="2">Dr. Carlos Santos</td><td rowspan="2">Cardiologia</td><td>Quarta</td><td>07:00 - 10:00</td></tr>
+                        <tr><td>Quinta</td><td>13:00 - 16:00</td></tr>
+
+                        <tr><td rowspan="2">Dra. Fernanda Souza</td><td rowspan="2">Cardiologia</td><td>Quarta</td><td>13:00 - 16:00</td></tr>
+                        <tr><td>Quinta</td><td>07:00 - 10:00</td></tr>
+
+                        <tr><td rowspan="2">Dr. Paulo Martins</td><td rowspan="2">Hematologia</td><td>Segunda</td><td>10:00 - 13:00</td></tr>
+                        <tr><td>Terça</td><td>10:00 - 13:00</td></tr>
+
+                        <tr><td rowspan="2">Dra. Renata Lima</td><td rowspan="2">Hematologia</td><td>Quarta</td><td>10:00 - 13:00</td></tr>
+                        <tr><td>Quinta</td><td>10:00 - 13:00</td></tr>
+
+                        <tr><td rowspan="2">Dr. Ricardo Almeida</td><td rowspan="2">Reumatologia</td><td>Segunda</td><td>16:30 - 18:30</td></tr>
+                        <tr><td>Terça</td><td>16:30 - 18:30</td></tr>
+
+                        <tr><td rowspan="2">Dra. Patrícia Costa</td><td rowspan="2">Reumatologia</td><td>Quarta</td><td>16:30 - 18:30</td></tr>
+                        <tr><td>Quinta</td><td>16:30 - 18:30</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="minhas-consultas" class="content-section lista-consultas">
+            <h2>Minhas Consultas Agendadas</h2>
+            <table class="tabela-consultas">
+                <thead>
+                    <tr>
+                        <th>Médico</th>
+                        <th>Especialidade</th>
+                        <th>Data</th>
+                        <th>Hora</th>
+                        <th>Mensagem</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                
+                <tbody id="consultas-paciente-tbody">
+                    <tr><td colspan="6" style="text-align: center;">Carregando suas consultas...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer>
+    Projeto final. Todos os direitos reservados. <br>
+    Desenvolvido por Karine Cardoso Ferreira. Análise e Desenvolvimento de Sistemas - FASF.
+</footer>
+
+<script>
+    const API_URL = 'http://localhost:3000';
+    let pacienteGlobal = null;
+
+    // Adicionar event listeners para carregar os horários
+    document.getElementById('medico').addEventListener('change', carregarHorarios);
+    document.getElementById('data').addEventListener('change', carregarHorarios);
+
+    // Definir data mínima (5 dias à frente)
+    const inputData = document.getElementById('data');
+    const hoje = new Date();
+    hoje.setDate(hoje.getDate() + 5);
+    inputData.min = hoje.toISOString().split('T')[0];
+
+    // =======================================================================
+    // FUNÇÕES DE NAVEGAÇÃO E LOGIN (ATUALIZADAS)
+    // =======================================================================
+    function checkLogin() {
+        const pacienteData = sessionStorage.getItem("paciente") || localStorage.getItem("pacienteLogado");
+
+        if (!pacienteData) {
+            window.location.href = "index.html"; 
+            return;
+        }
+
+        try {
+            pacienteGlobal = JSON.parse(pacienteData);
+        } catch (e) {
+            console.error("Erro ao analisar dados do paciente:", e);
+            window.location.href = "index.html"; 
+            return;
+        }
+
+        const infoElement = document.getElementById('paciente-info');
+        if (infoElement && pacienteGlobal && pacienteGlobal.nome_completo) {
+            infoElement.textContent = `Bem-vindo(a), ${pacienteGlobal.nome_completo.split(' ')[0]}!`;
+        }
+
+        // Carrega o conteúdo inicial
+        showContent('agendar-consulta');
+    }
+
+    function showContent(contentId) {
+        // Remove a classe 'active' de todas as seções de conteúdo e botões
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.querySelectorAll('.nav-menu button').forEach(button => {
+            button.classList.remove('active');
+        });
+
+        // Adiciona a classe 'active' à seção e ao botão clicado
+        document.getElementById(contentId).classList.add('active');
+        document.getElementById('btn-' + contentId.replace('-', '')).classList.add('active');
+
+        // Ação específica ao clicar em Minhas Consultas
+        if (contentId === 'minhas-consultas') {
+            listarMinhasConsultas();
+        }
+    }
+
+    function sair() {
+        localStorage.removeItem("pacienteLogado");
+        sessionStorage.removeItem("paciente");
+        window.location.href = "index.html";
+    }
+
+    // =======================================================================
+    // FUNÇÃO: LISTAR MINHAS CONSULTAS (NOVA)
+    // =======================================================================
+    async function listarMinhasConsultas() {
+        if (!pacienteGlobal || !pacienteGlobal.id) {
+            console.error("Paciente ID não encontrado.");
+            return;
+        }
+
+        const tbody = document.getElementById('consultas-paciente-tbody');
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">Buscando agendamentos...</td></tr>';
+
+        try {
+            // Rota implementada no seu index.js: /minhas-consultas/:pacienteId
+            const response = await fetch(`${API_URL}/minhas-consultas/${pacienteGlobal.id}`);
+            
+            if (!response.ok) {
+                throw new Error("Erro ao buscar suas consultas no servidor.");
+            }
+
+            const consultas = await response.json();
+            
+            if (consultas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">Você não possui consultas agendadas.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ''; // Limpa a tabela
+            
+            consultas.forEach(consulta => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${consulta.medico}</td>
+                    <td>${consulta.especialidade}</td>
+                    <td>${consulta.data}</td>
+                    <td>${consulta.hora}</td>
+                    <td>${consulta.mensagem || '-'}</td>
+                    <td><button onclick="cancelarConsulta(${consulta.id}, '${consulta.data}', '${consulta.hora}')">Cancelar</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+        } catch (error) {
+            console.error('Erro ao listar consultas:', error);
+            tbody.innerHTML = '<tr><td colspan="6" style="color: red; text-align: center; padding: 20px;">Erro ao carregar lista de agendamentos. Verifique o servidor Node.js.</td></tr>';
+        }
+    }
+
+    // =======================================================================
+    // FUNÇÃO: CANCELAR CONSULTA (REUSADA DA VERSÃO ANTERIOR)
+    // =======================================================================
+    async function cancelarConsulta(id, data, hora) {
+        // Rota DELETE para cancelar uma consulta (implementada no index.js)
+        if (!confirm(`Tem certeza que deseja cancelar a consulta com o Dr(a) na data ${data} às ${hora}?`)) return;
+        
+        try {
+            const response = await fetch(`${API_URL}/consultas/${id}`, { method: 'DELETE' });
+            
+            const result = await response.json();
+            if (response.ok) {
+                alert(result.message || 'Consulta cancelada com sucesso!');
+                listarMinhasConsultas(); // Recarrega a lista após o sucesso
+            } else {
+                alert(result.message || 'Erro ao cancelar consulta.');
+            }
+        } catch (error) {
+            console.error('Erro de conexão ou servidor:', error);
+            alert('Erro de conexão. Não foi possível cancelar.');
+        }
+    }
+
+
+    // =======================================================================
+    // FUNÇÃO: AGENDAR CONSULTA (MANTIDA)
+    // =======================================================================
+    async function agendarConsulta() {
+        const medico_id = document.getElementById('medico').value;
+        const data = document.getElementById('data').value;
+        const hora = document.getElementById('hora').value;
+        const mensagem = document.getElementById('mensagem').value;
+
+        // 1. Validação de campos
+        if (!medico_id || !data || !hora) {
+            alert("Preencha todos os campos obrigatórios!");
+            return;
+        }
+
+        // 2. Validação de login (usando pacienteGlobal)
+        if (!pacienteGlobal || !pacienteGlobal.id) {
+            alert("Erro: paciente não está logado. Redirecionando para o login.");
+            sair(); 
+            return;
+        }
+
+        // 3. Envio para o Backend
+        try {
+            const response = await fetch(`${API_URL}/agendar-consulta`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    paciente_id: pacienteGlobal.id,
+                    medico_id: medico_id,
+                    data,
+                    hora,
+                    mensagem
+                })
+            });
+
+            const result = await response.json();
+
+            if (response.status === 400 && result.message === 'Horário já ocupado.') {
+                 alert("Horário ocupado! Por favor, selecione outro horário.");
+                 carregarHorarios(); 
+                 return;
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || "Erro ao agendar consulta.");
+            }
+            
+            alert("✅ Consulta agendada com sucesso!");
+            
+            // Limpa o formulário
+            document.getElementById('medico').value = "";
+            document.getElementById('data').value = "";
+            document.getElementById('hora').innerHTML = '<option value="">Selecione um médico e data</option>';
+            document.getElementById('hora').disabled = true;
+            document.getElementById('mensagem').value = "";
+
+
+        } catch (error) {
+            console.error(error);
+            alert("⚠️ Não foi possível agendar a consulta. Tente novamente.");
+        }
+    }
+
+
+    // =======================================================================
+    // FUNÇÃO: CARREGAR HORÁRIOS DISPONÍVEIS (MANTIDA)
+    // =======================================================================
+    async function carregarHorarios() {
+        const medicoSelect = document.getElementById('medico');
+        const dataInput = document.getElementById('data');
+        const horaSelect = document.getElementById('hora');
+        
+        horaSelect.innerHTML = '<option value="">Carregando...</option>';
+        horaSelect.disabled = true;
+
+        const medico_id = medicoSelect.value; 
+        const data = dataInput.value;
+
+        if (!medico_id || !data) {
+            horaSelect.innerHTML = '<option value="">Selecione um médico e data</option>';
+            return;
+        }
+
+        try {
+            const url = `${API_URL}/horarios-disponiveis/${medico_id}/${data}`;
+            const response = await fetch(url);
+            
+            if (!response.ok) {
+                throw new Error("Erro ao buscar horários disponíveis no servidor.");
+            }
+
+            const result = await response.json();
+            
+            if (!result.success || !result.blocos || result.blocos.length === 0) {
+                horaSelect.innerHTML = '<option value="">Médico não atende neste dia.</option>';
+                return;
+            }
+            
+            const blocos = result.blocos || [];
+            const ocupados = result.ocupados || [];
+            
+            let htmlOptions = '<option value="">Selecione um horário</option>';
+            
+            const now = new Date();
+            const dataConsulta = new Date(data + 'T00:00:00');
+            
+            blocos.forEach(bloco => {
+                let [h_start, m_start] = bloco.inicio.split(':').map(Number);
+                let [h_end, m_end] = bloco.fim.split(':').map(Number);
+
+                let currentTime = new Date(2000, 0, 1, h_start, m_start);
+                let endTime = new Date(2000, 0, 1, h_end, m_end);
+
+                while (currentTime < endTime) {
+                    const horaString = currentTime.toTimeString().substring(0, 5);
+
+                    const isToday = dataConsulta.toDateString() === now.toDateString();
+                    
+                    let isPast = false;
+                    if (isToday) {
+                        const [h_slot, m_slot] = horaString.split(':').map(Number);
+                        const slotTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h_slot, m_slot);
+                        // Verifica se o slot já passou, com uma margem de 1 minuto
+                        isPast = slotTime.getTime() < now.getTime() - (1 * 60 * 1000); 
+                    }
+
+                    if (!ocupados.includes(horaString) && !isPast) {
+                        htmlOptions += `<option value="${horaString}">${horaString}</option>`;
+                    }
+                    
+                    currentTime.setMinutes(currentTime.getMinutes() + 30);
+                }
+            });
+            
+            horaSelect.innerHTML = htmlOptions;
+            
+            if (htmlOptions.length <= 37) { 
+                 horaSelect.innerHTML = '<option value="">Não há horários disponíveis.</option>';
+                 horaSelect.disabled = true;
+            } else {
+                horaSelect.disabled = false;
+            }
+
+
+        } catch (error) {
+            console.error(error);
+            alert("Erro ao carregar horários. Verifique a conexão com o servidor.");
+            horaSelect.innerHTML = '<option value="">Erro ao carregar</option>';
+        }
+    }
+
+
+    // CHAMA A FUNÇÃO DE LOGIN ASSIM QUE O DOM É CARREGADO
+    document.addEventListener('DOMContentLoaded', checkLogin); 
+</script>
+
+</body>
+</html>

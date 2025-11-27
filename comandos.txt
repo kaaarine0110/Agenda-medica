@@ -1,0 +1,11 @@
+npm install bcrypt
+
+1° navegue ate a pasta correta: cd C:\Users\User\Desktop\sistema-agendamento\backend
+
+2° O comando (node index.js) inicia o backend do sistema — é ele que conecta com o banco e faz o login funcionar.
+
+🔹 Precisa rodar esse comando toda vez que for usar o sistema, senão as páginas HTML não conseguem se comunicar com o banco.
+
+---------------------------------------------------------------------------------------------------------------------------------------------------
+
+link do banco de dados: http://localhost/phpmyadmin/
